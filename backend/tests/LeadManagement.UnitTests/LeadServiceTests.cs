@@ -66,6 +66,18 @@ public class LeadServiceTests
     }
 
     [Fact]
+    public async Task CreateLeadAsync_UndefinedSourceOrStatus_Throws()
+    {
+        var invalidSource = await Assert.ThrowsAsync<ArgumentException>(() => _service.CreateLeadAsync(new(
+            "Jane Doe", "jane@example.com", null, null, null, (LeadSource)99, LeadStatus.New, null)));
+        Assert.Contains("source", invalidSource.Message, StringComparison.OrdinalIgnoreCase);
+
+        var invalidStatus = await Assert.ThrowsAsync<ArgumentException>(() => _service.CreateLeadAsync(new(
+            "Jane Doe", "jane@example.com", null, null, null, LeadSource.Website, (LeadStatus)99, null)));
+        Assert.Contains("status", invalidStatus.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task UpdateLeadAsync_StatusChange_WritesStatusActivity()
     {
         var existing = new Lead { Id = Guid.NewGuid(), FullName = "Jane", Email = "jane@example.com", Status = LeadStatus.New };

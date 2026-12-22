@@ -1,5 +1,6 @@
 ﻿using LeadManagement.Application.DTOs;
 using LeadManagement.Application.Interfaces;
+using LeadManagement.Domain.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeadManagement.Api.Controllers;
@@ -19,6 +20,10 @@ public class LeadsController : ControllerBase
         [FromQuery] int pageSize = 20,
         CancellationToken ct = default)
     {
+        if (!string.IsNullOrWhiteSpace(status) &&
+            (!Enum.TryParse<LeadStatus>(status, true, out var parsedStatus) || !Enum.IsDefined(parsedStatus)))
+            return BadRequest(new { message = "A valid status is required." });
+
         page = page < 1 ? 1 : page;
         pageSize = Math.Clamp(pageSize, 1, 100);
         var result = await _service.GetLeadsAsync(search, status, page, pageSize, ct);

@@ -45,7 +45,7 @@ See `.env.example`. Key ones:
 - `COMPANY_ENRICHMENT_API_KEY` (AbstractAPI Company Enrichment)
 - `OPENAI_API_KEY`, `OPENAI_MODEL` (default `gpt-4o-mini`)
 
-Secrets are read from env vars / `.env` only. `.env` is gitignored; no keys are committed.
+Secrets are read from env vars / `.env` only. `.env` is gitignored; keep `.env.example` blank so no keys are committed.
 
 ## API (main endpoints)
 - `GET /api/leads?search=&status=&page=&pageSize=` — list (paged, search/filter)

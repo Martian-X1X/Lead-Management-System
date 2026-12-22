@@ -25,7 +25,7 @@ public class LeadRepository : Domain.Interfaces.ILeadRepository
                 (l.Company != null && l.Company.ToLower().Contains(s)));
         }
 
-        if (!string.IsNullOrWhiteSpace(status) && Enum.TryParse<Domain.Enums.LeadStatus>(status, true, out var st))
+        if (!string.IsNullOrWhiteSpace(status) && Enum.TryParse<Domain.Enums.LeadStatus>(status, true, out var st) && Enum.IsDefined(st))
         {
             query = query.Where(l => l.Status == st);
         }

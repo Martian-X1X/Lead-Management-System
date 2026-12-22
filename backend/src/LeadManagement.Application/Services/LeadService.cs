@@ -37,7 +37,7 @@ public class LeadService : ILeadService
 
     public async Task<LeadDto> CreateLeadAsync(LeadCreateRequest request, CancellationToken ct = default)
     {
-        Validate(request.FullName, request.Email, request.EstimatedValue, request.Message);
+        Validate(request.FullName, request.Email, request.Source, request.Status, request.EstimatedValue, request.Message);
         var email = NormalizeEmail(request.Email);
         if (await _leads.EmailExistsAsync(email, null, ct))
             throw new InvalidOperationException("A lead with this email already exists.");
@@ -80,7 +80,7 @@ public class LeadService : ILeadService
 
     public async Task<LeadDto?> UpdateLeadAsync(Guid id, LeadUpdateRequest request, CancellationToken ct = default)
     {
-        Validate(request.FullName, request.Email, request.EstimatedValue, request.Message);
+        Validate(request.FullName, request.Email, request.Source, request.Status, request.EstimatedValue, request.Message);
         var lead = await _leads.GetByIdAsync(id, ct);
         if (lead is null) return null;
 
@@ -165,7 +165,7 @@ public class LeadService : ILeadService
         return result;
     }
 
-    private static void Validate(string fullName, string email, decimal? estimatedValue, string? message)
+    private static void Validate(string fullName, string email, LeadSource source, LeadStatus status, decimal? estimatedValue, string? message)
     {
         if (string.IsNullOrWhiteSpace(fullName) || fullName.Trim().Length < 2)
             throw new ArgumentException("Full name is required.");
@@ -173,6 +173,10 @@ public class LeadService : ILeadService
             throw new ArgumentException("Full name is too long.");
         if (string.IsNullOrWhiteSpace(email) || !EmailRegex.IsMatch(email.Trim()) || email.Trim().Length > 256)
             throw new ArgumentException("A valid email is required.");
+        if (!Enum.IsDefined(source))
+            throw new ArgumentException("A valid source is required.");
+        if (!Enum.IsDefined(status))
+            throw new ArgumentException("A valid status is required.");
         if (estimatedValue.HasValue && estimatedValue.Value < 0)
             throw new ArgumentException("Estimated value cannot be negative.");
         if (message != null && message.Length > 4000)
